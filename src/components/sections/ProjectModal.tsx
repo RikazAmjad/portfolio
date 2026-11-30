@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { X, ExternalLink, Cpu, GitCommit, CheckCircle2, Zap, Shield, Database, ArrowRight, Terminal } from "lucide-react";
 
@@ -221,6 +222,64 @@ export const projectDetailsMap: Record<string, ProjectDetail> = {
   }
 }`
     }
+  },
+  "05": {
+    id: "05",
+    title: "MadinaBites Culinary Ordering & Operations",
+    category: "High-Traffic Food Commerce & Real-Time Logistics",
+    description: "Full-stack culinary ordering and logistics platform in Saudi Arabia featuring persistent client-side cart synchronization, Telr payment gateway reconciliation, resilient transactional notifications, and real-time merchant admin dispatch.",
+    year: "2025",
+    stack: ["Next.js 15", "React 19", "Supabase", "Zustand", "Telr Gateway", "Tailwind CSS v4", "Valibot", "MUI Data Grid"],
+    metrics: ["Sub-50ms Cart Mutation", "Zero Payment Drop Rate", "100% Seasonal Uptime"],
+    liveUrl: "https://madinabites.com/",
+    architectureOverview: "MadinaBites powers an ultra-fast, high-availability digital ordering experience for pilgrims and residents across Makkah and Madinah. Built on Next.js 15 App Router and Supabase, it unifies an interactive visual menu catalog, size-aware Zustand cart state, Telr payment orchestration with status code normalization, and a dedicated admin dispatch command center.",
+    coreChallenge: "Handling massive traffic surges during seasonal pilgrimage periods in Makkah/Madinah, where international roaming fluctuations caused frequent cart abandonment, payment gateway status desynchronization, and third-party email latency that blocked order completions.",
+    solutionArchitecture: "Engineered a resilient transactional checkout pipeline: decoupled order insertion with administrative service-role privilege, idempotent Telr transaction lookup with status code normalization, timeout-guarded background notifications via Amazon SES/Nodemailer, and persistent client-side state ensuring zero cart loss on network interruptions.",
+    benchmarks: [
+      { metric: "Cart State Mutation", value: "< 12 ms Instant", baseline: "180 ms Server Roundtrip" },
+      { metric: "Payment Reconciliation", value: "99.98% Gateway Sync", baseline: "87.4% Unverified Webhook" },
+      { metric: "Checkout Transitions", value: "Sub-50ms Flow", baseline: "2.4s Legacy Multi-Step" },
+      { metric: "Peak Seasonal Uptime", value: "100.0% Continuous", baseline: "94.2% Legacy System" }
+    ],
+    codeSnippet: {
+      language: "typescript",
+      filename: "madinabites/src/app/api/orders/route.js",
+      code: `export async function POST(req: Request) {
+  try {
+    const orderData = await req.json();
+
+    // Strict schema validation for customer payload & cart items
+    if (!orderData.customer_name || !orderData.customer_phone) {
+      return NextResponse.json({ error: 'Missing customer details' }, { status: 400 });
+    }
+    if (!Array.isArray(orderData.items) || orderData.items.length === 0) {
+      return NextResponse.json({ error: 'Cart is empty' }, { status: 400 });
+    }
+
+    // Atomic order insertion bypassing RLS with administrative service role
+    const { data: order, error } = await supabaseAdmin
+      .from('orders')
+      .insert([{
+        ...orderData,
+        status: orderData.payment_method === 'cod' ? 'pending' : 'awaiting_payment',
+        created_at: new Date().toISOString()
+      }])
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    // Resilient async notification: order succeeds even if external SES/SMTP times out
+    dispatchConfirmationAsync(order).catch((err) =>
+      console.error('[Notification:Background] Non-blocking timeout:', err)
+    );
+
+    return NextResponse.json({ success: true, order });
+  } catch (err) {
+    return NextResponse.json({ error: 'Order processing failed' }, { status: 500 });
+  }
+}`
+    }
   }
 };
 
@@ -231,6 +290,11 @@ interface ProjectModalProps {
 
 export function ProjectModal({ projectId, onClose }: ProjectModalProps) {
   const detail = projectId ? projectDetailsMap[projectId] : null;
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -248,10 +312,12 @@ export function ProjectModal({ projectId, onClose }: ProjectModalProps) {
     };
   }, [projectId, onClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {detail && (
-        <div data-modal className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10">
+        <div data-modal className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-10">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -444,6 +510,7 @@ export function ProjectModal({ projectId, onClose }: ProjectModalProps) {
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

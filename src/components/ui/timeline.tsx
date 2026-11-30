@@ -14,6 +14,7 @@ import { SplitText } from "gsap/SplitText";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, SplitText);
+  (window as unknown as { ScrollTrigger?: typeof ScrollTrigger }).ScrollTrigger = ScrollTrigger;
 }
 
 const useIsomorphicLayoutEffect =
@@ -347,9 +348,14 @@ export default function Timeline({
     };
 
     window.addEventListener("resize", handleResize);
+    window.addEventListener("load", handleResize);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(handleResize);
+    }
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("load", handleResize);
     };
   }, { dependencies: [reducedMotion], scope: sectionRef });
 

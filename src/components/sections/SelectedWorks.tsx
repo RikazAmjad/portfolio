@@ -65,6 +65,18 @@ const projects: ProjectItem[] = [
     year: "2025",
     liveUrl: "https://coadverts.vercel.app/",
   },
+  {
+    id: "05",
+    title: "MadinaBites Culinary Ordering & Operations",
+    category: "High-Traffic Food Commerce & Real-Time Logistics",
+    description:
+      "Full-stack culinary ordering and logistics platform in Saudi Arabia featuring persistent client-side cart synchronization, Telr payment gateway reconciliation, resilient transactional notifications, and real-time merchant admin dispatch.",
+    tags: "Food Commerce / Next.js 15 / React 19 / Supabase / Zustand / Telr Gateway / Tailwind CSS / Valibot",
+    metrics: ["Sub-50ms Cart Mutation", "Zero Payment Drop Rate", "100% Seasonal Uptime"],
+    image: "/projects/madinabites.jpg",
+    year: "2025",
+    liveUrl: "https://madinabites.com/",
+  },
 ];
 
 export function SelectedWorks() {
@@ -116,7 +128,12 @@ export function SelectedWorks() {
         observers.push(obs);
       }
       if (listRef.current) {
-        const obs = new ResizeObserver(matchWords);
+        const obs = new ResizeObserver(() => {
+          matchWords();
+          if (typeof window !== "undefined" && (window as unknown as { ScrollTrigger?: { refresh: () => void } }).ScrollTrigger) {
+            (window as unknown as { ScrollTrigger: { refresh: () => void } }).ScrollTrigger.refresh();
+          }
+        });
         obs.observe(listRef.current);
         observers.push(obs);
       }
@@ -372,14 +389,19 @@ export function SelectedWorks() {
           >
             <div className="work-card__media">
               {project.image ? (
-                <div className="w-full relative bg-[#240121] overflow-hidden flex items-center justify-center">
+                <div className="w-full relative aspect-[16/10] bg-[#240121] overflow-hidden flex items-center justify-center">
                   <Image
                     src={project.image}
                     alt={`${project.title} interface preview`}
                     width={1600}
                     height={1000}
                     priority={idx === 0}
-                    className="w-full h-auto object-contain block transition-transform duration-500 group-hover:scale-[1.01]"
+                    className="w-full h-full object-contain block transition-transform duration-500 group-hover:scale-[1.01]"
+                    onLoad={() => {
+                      if (typeof window !== "undefined" && (window as unknown as { ScrollTrigger?: { refresh: () => void } }).ScrollTrigger) {
+                        (window as unknown as { ScrollTrigger: { refresh: () => void } }).ScrollTrigger.refresh();
+                      }
+                    }}
                   />
                 </div>
               ) : (

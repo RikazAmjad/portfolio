@@ -208,7 +208,15 @@ export function Navbar() {
             </div>
 
             <div className="flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between font-mono text-xs text-[#F2EEE5]/60">
-              <div className="flex gap-6">
+              <div className="flex flex-wrap items-center gap-6">
+                <a
+                  href="https://white-tildi-78.tiiny.site"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#FFD000] font-bold hover:underline transition-colors"
+                >
+                  CV / RESUME ↗
+                </a>
                 <a
                   href="https://github.com"
                   target="_blank"

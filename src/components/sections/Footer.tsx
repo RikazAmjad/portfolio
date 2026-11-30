@@ -63,7 +63,7 @@ export function Footer() {
         ]}
         sideLinks={[
           { icon: "globe", label: "rikazamjad.com", href: "https://rikazamjad.com" },
-          { icon: "doc", label: "Get CV", href: "https://collection.cloudinary.com/drv7bdv3u/ea464e18e9a39382a0689e4b31b79623" },
+          { icon: "doc", label: "Get CV", href: "https://white-tildi-78.tiiny.site" },
         ]}
         chat={{ label: "let's talk", href: "mailto:rikazamjad@gmail.com" }}
         copyright="© 2026 Rikaz Amjad"
