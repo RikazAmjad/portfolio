@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "core-engineering-stack": {
+      "targetKind": "existing-ui",
+      "projectId": "3f711409-6500-43ad-ad27-55f49c06d25f",
+      "baselineDraftId": "c85f4fa5-445c-4dbc-a1ec-51de623d3e91",
+      "activeDraftId": "f792f6f0-605d-44bc-87f8-ee766cc7db67",
+      "designSystemPath": ".superdesign/design-system.md",
+      "referenceIds": [
+        "f42145c4-005f-40af-bf65-13f00403d8ee"
+      ],
+      "contentAssets": {
+        "character": {
+          "nodeId": "f42145c4-005f-40af-bf65-13f00403d8ee",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/3f711409-6500-43ad-ad27-55f49c06d25f/content-assets/public-character_transparent.png/character_transparent.png",
+          "sourcePath": "public/character_transparent.png"
+        }
+      },
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "src/components/ui/stacking-card.tsx",
+        "src/app/globals.css",
+        "src/lib/utils.ts"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "4ba095007513e21e6f086292a71ceb675be8f05cf8b62b36cbf89cd129c8b6ae",
+        "src/components/ui/stacking-card.tsx": "9967855f9f3f8da6cbfaa620b67e30fde81679dc6715e6dc01873b7ff7d98be0",
+        "src/app/globals.css": "823bf686a8cf96328fba6222831e66ef63e306822c97ababb521bd170199b903",
+        "src/lib/utils.ts": "d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27"
+      },
+      "components": [],
+      "drafts": {
+        "c85f4fa5-445c-4dbc-a1ec-51de623d3e91": {
+          "title": "Current Core Engineering Stack",
+          "visualDirection": "baseline reproduction"
+        },
+        "f792f6f0-605d-44bc-87f8-ee766cc7db67": {
+          "title": "Core Engineering Stack - Integrated Story",
+          "visualDirection": "A: character steps into each card, coded visuals",
+          "parentDraftId": "c85f4fa5-445c-4dbc-a1ec-51de623d3e91"
+        },
+        "4401982f-b653-4112-a340-9c1d8bb38127": {
+          "title": "Core Engineering Stack - Character Rail",
+          "visualDirection": "B: sticky character rail beside the cards",
+          "parentDraftId": "c85f4fa5-445c-4dbc-a1ec-51de623d3e91"
+        }
+      },
+      "model": "gemini-3.1-pro",
+      "implementedIn": [
+        "src/components/ui/stacking-card.tsx",
+        "src/components/ui/stack-visuals.tsx"
+      ]
+    },
+    "braces-keys": {
+      "targetKind": "new-ui",
+      "projectId": "3f711409-6500-43ad-ad27-55f49c06d25f",
+      "activeDraftId": "dcecd58a-c5f4-4374-8128-85b695a385e4",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [],
+      "fingerprints": {},
+      "components": [],
+      "drafts": {
+        "d5e8592e-9b6c-47d4-8c4e-5197bfdd8661": {
+          "title": "Built from keys: full page prototype",
+          "visualDirection": "3D keyboard keys rebuild into every object; source .superdesign/tmp/keys.src.html"
+        },
+        "dcecd58a-c5f4-4374-8128-85b695a385e4": {
+          "title": "Relax, I'll build it: full page",
+          "visualDirection": "Own character renders plus recoloured 3dicons; about first, work last; source .superdesign/tmp/page.src.html"
+        }
+      },
+      "model": "claude-opus-5-6"
+    }
+  }
+}

@@ -1,22 +1,24 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion } from "motion/react";
-import KeycapOrb from "@/components/ui/keycap-orb";
+import { motion, useScroll, useMotionValueEvent } from "motion/react";
+import KeycapOrb, { DEFAULT_KEYS } from "@/components/ui/keycap-orb";
+import { HANDOFF_KEYS, KEYCAP_PALETTE, detachedCaps } from "@/lib/keycap-handoff";
 import { ArrowDown } from "lucide-react";
 import { usePreloader } from "@/components/providers/PreloaderProvider";
 
-const KEYCAP_PALETTE = {
-  ink: { cap: "#240121", legend: "#F2EEE5" },
-  ash: { cap: "#744470", legend: "#FFD000" },
-  glass: { cap: "#4A0E44", legend: "#FFD000" },
-  cobalt: { cap: "#4A0E44", legend: "#FFD000" },
-  lime: { cap: "#FFD000", legend: "#370232" },
-};
+// Handoff caps take the front slots; the rest of the ball is the icon caps.
+const ORB_KEYS = [...HANDOFF_KEYS, ...DEFAULT_KEYS.filter((k) => !k.label)];
 
 export function HeroSection() {
   const containerRef = useRef<HTMLElement>(null);
   const { isPreloaderFinished } = usePreloader();
+
+  // The sticky hero stays "in view" under Philosophy, so stop the orb once it is fully covered.
+  const { scrollY } = useScroll();
+  const [covered, setCovered] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => setCovered(y > window.innerHeight));
+
 
   const onMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -100,14 +102,20 @@ export function HeroSection() {
             transition={{ duration: 1.0, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 flex items-center justify-center lg:justify-end pointer-events-auto"
           >
-            <div className="w-full max-w-[500px] h-[260px] sm:h-[320px] md:h-[360px] lg:h-[390px] flex items-center justify-center">
+            <div
+              id="hero-orb"
+              className="w-full max-w-[500px] h-[260px] sm:h-[320px] md:h-[360px] lg:h-[390px] flex items-center justify-center"
+            >
               <KeycapOrb
-                height="140%"
+                keys={ORB_KEYS}
+                detached={detachedCaps}
+                paused={covered}
+                height="100%"
                 transparent={true}
                 background="transparent"
                 glow="#FFD000"
                 palette={KEYCAP_PALETTE}
-                scale={0.92}
+                scale={0.82}
                 rings={9}
                 autoRotate={true}
                 speed={0.9}

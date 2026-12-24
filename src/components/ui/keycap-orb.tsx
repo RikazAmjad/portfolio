@@ -88,6 +88,13 @@ export type KeycapOrbProps = {
   /** Explicit height — never a percentage, which collapses without a height chain. */
   height?: string
   onKeyPress?: (key: Keycap, index: number) => void
+  /**
+   * Per key (same order as `keys`), 1 pulls that cap out of the ball and leaves
+   * its slot empty, 0 puts it back. Read every frame, so mutate it in place.
+   */
+  detached?: ArrayLike<number>
+  /** Stop drawing, e.g. while another section covers the orb. */
+  paused?: boolean
   className?: string
   "aria-label"?: string
 }
@@ -892,6 +899,8 @@ export default function KeycapOrb({
   transparent = false,
   height = "100svh",
   onKeyPress,
+  detached,
+  paused = false,
   className = "",
   "aria-label": ariaLabel = "A ball of keycaps. Drag to spin it, press a cap, or focus it and type.",
 }: KeycapOrbProps) {
@@ -912,8 +921,10 @@ export default function KeycapOrb({
 
   // Colours and motion are read every frame, so changing them never rebuilds
   // the GL state. Only the keys and the ring count change the geometry.
-  const tuning = React.useRef({ palette, background, glow, scale, autoRotate, speed, reflection, ripple, transparent, reduced, onKeyPress })
-  tuning.current = { palette, background, glow, scale, autoRotate, speed, reflection, ripple, transparent, reduced, onKeyPress }
+  const tuning = React.useRef({ palette, background, glow, scale, autoRotate, speed, reflection, ripple, transparent, reduced, onKeyPress, detached, paused })
+  tuning.current = { palette, background, glow, scale, autoRotate, speed, reflection, ripple, transparent, reduced, onKeyPress, detached, paused }
+  const wake = React.useRef<() => void>(() => {})
+  React.useEffect(() => wake.current(), [paused])
 
   const layoutSig = React.useMemo(
     () => Math.round(clamp(rings, 5, 15)) + "|" + JSON.stringify(keys ?? []),
@@ -941,7 +952,9 @@ export default function KeycapOrb({
     const capWorld = RADIUS * step * 0.92
 
     const assigned: Keycap[] = new Array(count)
+    const rankOf = new Int32Array(count)
     order.forEach((slot, rank) => {
+      rankOf[slot] = rank
       // The far side reuses the list with a stride, so neighbours there do
       // not repeat the front's sequence.
       assigned[slot] = rank < list.length ? list[rank] : list[(rank * 7) % list.length]
@@ -1083,6 +1096,7 @@ export default function KeycapOrb({
     const pressAmt = new Float32Array(count)
     const pressHeld = new Uint8Array(count)
     const lift = new Float32Array(count)
+    const detachAmt = new Float32Array(count)
     const ripples: { origin: Vec3; t0: number }[] = []
     const started = performance.now()
     let last = started
@@ -1296,19 +1310,22 @@ export default function KeycapOrb({
     root.addEventListener("blur", onBlur)
 
     // Nothing draws while the orb is scrolled out of view.
-    const io = new IntersectionObserver((entries) => {
-      visible = entries.some((e) => e.isIntersecting)
-      if (visible && !raf && !disposed) {
+    wake.current = () => {
+      if (visible && !raf && !disposed && !tuning.current.paused) {
         last = performance.now()
         raf = requestAnimationFrame(frame)
       }
+    }
+    const io = new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting)
+      wake.current()
     })
     io.observe(root)
 
     // ---- frame -----------------------------------------------------------
     const frame = () => {
       raf = 0
-      if (disposed || !visible) return
+      if (disposed || !visible || tuning.current.paused) return
       const t = tuning.current
       const nowMs = performance.now()
       const dt = Math.min((nowMs - last) / 1000, 0.05)
@@ -1363,7 +1380,10 @@ export default function KeycapOrb({
         pressAmt[i] += (pressHeld[i] - pressAmt[i]) * (pressHeld[i] ? 1 - Math.exp(-dt * 30) : k)
         let wave = 0
         for (const r of ripples) wave += ripplePulse(now - r.t0, angleBetween(fr.dir, r.origin))
-        lift[i] = fr.pop + hoverAmt[i] * 0.16 - pressAmt[i] * 0.3 + wave
+        const r = rankOf[i]
+        const out = t.detached && r < t.detached.length && r < list.length ? t.detached[r] : 0
+        detachAmt[i] += (out - detachAmt[i]) * (calm ? 1 : 1 - Math.exp(-dt * 12))
+        lift[i] = fr.pop + hoverAmt[i] * 0.16 - pressAmt[i] * 0.3 + wave + detachAmt[i] * 2.5
       }
       while (ripples.length && now - ripples[0].t0 > 4) ripples.shift()
 
@@ -1375,10 +1395,12 @@ export default function KeycapOrb({
         const z = qRotate(view, fr.z)
         const n = qRotate(view, fr.dir)
         const out = RADIUS + lift[i] * fr.size * KEY_H
-        w.s = fr.size
-        w.x = [x[0] * fr.size, x[1] * fr.size, x[2] * fr.size]
-        w.y = [y[0] * fr.size, y[1] * fr.size, y[2] * fr.size]
-        w.z = [z[0] * fr.size, z[1] * fr.size, z[2] * fr.size]
+        // A detached cap rises and shrinks away; never exactly 0, picking inverts this matrix.
+        const sz = fr.size * Math.max(1 - detachAmt[i], 1e-3)
+        w.s = sz
+        w.x = [x[0] * sz, x[1] * sz, x[2] * sz]
+        w.y = [y[0] * sz, y[1] * sz, y[2] * sz]
+        w.z = [z[0] * sz, z[1] * sz, z[2] * sz]
         w.p = [center[0] + n[0] * out, center[1] + n[1] * out, center[2] + n[2] * out]
       }
 

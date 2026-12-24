@@ -1,0 +1,43 @@
+/* 1 world unit = 1/1000 of the stage height; all art is drawn in world units. */
+.order-stage {
+  --u: 0.1svh;
+  --wall: #f2eee5;
+  --wall-2: #e7e2d7;
+  --line: #370232;
+  --solid: #5a1653;
+  --solid-2: #744470;
+  --box: #d1b8ce;
+}
+.order-stage[data-system="true"] {
+  --wall: #140112;
+  --wall-2: #140112;
+  --line: #744470;
+  --solid: #140112;
+  --solid-2: #370232;
+  --box: #140112;
+}
+.order-stage svg * {
+  transition: fill 0.45s ease, stroke 0.45s ease;
+}
+.order-system {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.order-stage[data-system="true"] .order-system {
+  opacity: 1;
+}
+.order-tread {
+  position: absolute;
+  inset: 0 0 0 calc(var(--u) * -40);
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(var(--u) * 34),
+    #744470 calc(var(--u) * 34) calc(var(--u) * 40)
+  );
+}
+.order-swap {
+  animation: order-swap 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes order-swap {
+  from { opacity: 0; transform: translateY(10px); }
+}

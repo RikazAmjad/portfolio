@@ -250,7 +250,7 @@ export function SelectedWorks() {
     };
 
     const wake = () => {
-      if (reqId || document.hidden) return;
+      if (reqId || document.hidden || !onScreen) return;
       lastTime = null;
       reqId = requestAnimationFrame(onFrame);
     };

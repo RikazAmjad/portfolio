@@ -175,7 +175,7 @@ function CharacterCoffeeModel({
         isHovered.current = false;
       }}
     >
-      <primitive object={model} />
+      <ModelWithHitbox object={model} />
     </group>
   );
 }
@@ -238,7 +238,7 @@ function CharacterCleanTPoseModel({ isReducedMotion = false }: { isReducedMotion
       scale={[1.96, 1.96, 1.96]}
       onClick={() => setBounce(1)}
     >
-      <primitive object={model} />
+      <ModelWithHitbox object={model} />
     </group>
   );
 }
@@ -294,7 +294,7 @@ function CharacterAnimatedModel({ isReducedMotion = false }: { isReducedMotion?:
       scale={[1.96, 1.96, 1.96]}
       onClick={() => setBounce(1)}
     >
-      <primitive object={gltf.scene} />
+      <ModelWithHitbox object={gltf.scene} />
     </group>
   );
 }
@@ -441,13 +441,39 @@ function CharacterTripoModel({
         document.body.style.cursor = "auto";
       }}
     >
-      <primitive object={model} />
+      <ModelWithHitbox object={model} />
     </group>
   );
 }
 
 // Preload active model only
 useGLTF.preload("/character/tripo_character.glb");
+
+/**
+ * Pointer events (hover, click, and every wheel tick) raycast the scene. Against the
+ * full-detail model that took ~300ms per event and froze scrolling, so the model is
+ * made un-hittable and an invisible bounding box takes the hits instead.
+ */
+function ModelWithHitbox({ object }: { object: THREE.Object3D }) {
+  const box = useMemo(() => {
+    object.traverse((c) => {
+      if ((c as THREE.Mesh).isMesh) c.raycast = () => {};
+    });
+    const b = new THREE.Box3().setFromObject(object);
+    return {
+      size: b.getSize(new THREE.Vector3()).toArray() as [number, number, number],
+      center: b.getCenter(new THREE.Vector3()).toArray() as [number, number, number],
+    };
+  }, [object]);
+  return (
+    <>
+      <primitive object={object} />
+      <mesh position={box.center} visible={false}>
+        <boxGeometry args={box.size} />
+      </mesh>
+    </>
+  );
+}
 
 export default function CharacterCanvas({
   initialMode = "tripo",
@@ -556,6 +582,7 @@ export default function CharacterCanvas({
             opacity={0.46}
             scale={[2.5, 1.3]}
             blur={1.8}
+            resolution={256}
             far={1.2}
             color="#370232"
           />

@@ -423,3 +423,21 @@ html.lenis, html.lenis body {
 main:has([data-modal]) .scroll-thread {
   display: none;
 }
+
+/* Core Engineering Stack scene loops (stack-visuals.tsx). Transform/opacity only; paused off screen. */
+@keyframes sv-blink { 0%, 100% { opacity: 1 } 50% { opacity: 0.15 } }
+@keyframes sv-scroll-up { from { transform: translateY(0) } to { transform: translateY(-50%) } }
+@keyframes sv-fill { 0% { transform: scaleX(0) } 75%, 100% { transform: scaleX(1) } }
+@keyframes sv-ping { 0% { transform: scale(0.6); opacity: 0.9 } 100% { transform: scale(2.6); opacity: 0 } }
+@keyframes sv-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes sv-cursor {
+  0%, 15% { transform: translate(-90px, -60px) }
+  40%, 62% { transform: translate(0, 0) }
+  85%, 100% { transform: translate(-90px, -60px) }
+}
+@keyframes sv-press { 0%, 46%, 58%, 100% { transform: scale(1) } 51% { transform: scale(0.9) } }
+@keyframes sv-bar { 0%, 100% { transform: scaleY(0.35) } 50% { transform: scaleY(1) } }
+@keyframes sv-ship { 0% { transform: translateX(-10%); opacity: 0 } 15%, 80% { opacity: 1 } 100% { transform: translateX(110%); opacity: 0 } }
+.sv-paused, .sv-paused * { animation-play-state: paused !important; }
+/* Tailwind strips @keyframes no CSS rule references; the scenes use them from inline styles. */
+.sv-keep { animation-name: sv-blink, sv-scroll-up, sv-fill, sv-ping, sv-float, sv-cursor, sv-press, sv-bar, sv-ship; }

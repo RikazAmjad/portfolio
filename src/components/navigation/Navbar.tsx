@@ -110,11 +110,11 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navItems = [
-    { label: "Architecture", href: "#architecture", num: "01" },
-    { label: "Selected Works", href: "#works", num: "02" },
-    { label: "Engineering Story", href: "#story", num: "03" },
-    { label: "Field Notes", href: "#notes", num: "04" },
-    { label: "Dispatch Terminal", href: "#contact", num: "05" },
+    { label: "About", href: "/#about", num: "01" },
+    { label: "How I got here", href: "/#path", num: "02" },
+    { label: "What I can build", href: "/#build", num: "03" },
+    { label: "Selected work", href: "/#work", num: "04" },
+    { label: "Contact", href: "/#contact", num: "05" },
   ];
 
   return (
@@ -199,7 +199,7 @@ export function Navbar() {
                   data-cursor-text="GOTO"
                   className="group flex items-baseline gap-4 text-3xl font-bold tracking-tight text-[#F2EEE5] transition-colors hover:text-[#FFD000] sm:text-5xl md:text-6xl font-['Hobeaux',cursive,sans-serif]"
                 >
-                  <span className="font-mono text-xs sm:text-sm font-normal text-[#FFD000]/60 transition-colors group-hover:text-[#FFD000]">
+                  <span className="font-mono text-xs sm:text-sm font-normal text-[#F2EEE5]/60 transition-colors group-hover:text-[#FFD000]">
                     ({item.num})
                   </span>
                   <span>{item.label}</span>
@@ -218,7 +218,7 @@ export function Navbar() {
                   CV / RESUME ↗
                 </a>
                 <a
-                  href="https://github.com"
+                  href="https://github.com/RikazAmjad"
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-[#FFD000] transition-colors"
@@ -226,7 +226,7 @@ export function Navbar() {
                   GITHUB
                 </a>
                 <a
-                  href="https://linkedin.com"
+                  href="https://www.linkedin.com/in/rikaz-amjad-3b2538266"
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-[#FFD000] transition-colors"

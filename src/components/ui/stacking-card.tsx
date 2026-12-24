@@ -3,12 +3,15 @@
 import { useTransform, motion, useScroll, MotionValue } from "motion/react";
 import { useRef, forwardRef } from "react";
 import { cn } from "@/lib/utils";
+import { CardVisual, type VisualKind } from "@/components/ui/stack-visuals";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
 export interface ProjectData {
   title: string;
   description: string;
-  link: string;
+  visual: VisualKind;
+  /** Handwritten aside shown in the visual. */
+  note: string;
   color: string;
   number?: string;
   category?: string;
@@ -21,7 +24,8 @@ export interface CardProps {
   i: number;
   title: string;
   description: string;
-  url: string;
+  visual: VisualKind;
+  note: string;
   color: string;
   progress: MotionValue<number>;
   range: [number, number];
@@ -37,7 +41,8 @@ export const Card = ({
   i,
   title,
   description,
-  url,
+  visual,
+  note,
   color,
   progress,
   range,
@@ -54,14 +59,14 @@ export const Card = ({
     offset: ["start end", "start start"],
   });
 
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1.4, 1]);
   const scale = useTransform(progress, range, [1, targetScale]);
 
   const isLightCard = color === "#FFD000" || color === "#F2EEE5" || textColor === "#370232" || textColor === "#140112";
   const mainTextClass = isLightCard ? "text-[#370232]" : "text-[#F2EEE5]";
   const mutedTextClass = isLightCard ? "text-[#370232]/80" : "text-[#F2EEE5]/80";
   const borderClass = isLightCard ? "border-[#370232]/15 shadow-[0_20px_50px_rgba(55,2,50,0.18)]" : "border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.5)]";
-  const chipBgClass = isLightCard ? "bg-[#370232]/10 text-[#370232] border border-[#370232]/10" : "bg-white/15 text-[#F2EEE5] border border-white/10";
+  // Skills are keycaps, matching the ones the hero orb hands down.
+  const keycapClass = isLightCard ? "bg-[#370232] text-[#F2EEE5] border-black/50" : "bg-[#FFD000] text-[#370232] border-[#8a7000]";
 
   return (
     <div
@@ -75,7 +80,7 @@ export const Card = ({
           top: `calc(7vh + ${i * 28}px)`,
         }}
         className={cn(
-          "flex flex-col relative w-full max-w-[1020px] rounded-3xl p-6 sm:p-8 md:p-10 origin-top shadow-[0_24px_60px_rgba(0,0,0,0.35)] border overflow-hidden",
+          "flex flex-col relative w-full max-w-[1020px] rounded-3xl p-6 sm:p-8 md:p-10 origin-top will-change-transform shadow-[0_24px_60px_rgba(0,0,0,0.35)] border overflow-hidden",
           borderClass
         )}
       >
@@ -128,8 +133,8 @@ export const Card = ({
                     <span
                       key={sIdx}
                       className={cn(
-                        "px-2.5 py-1 rounded-full text-xs font-mono font-medium backdrop-blur-sm",
-                        chipBgClass
+                        "px-2.5 py-1.5 rounded-[8px] border-b-[4px] text-xs font-mono font-bold tracking-wide shadow-[0_4px_8px_rgba(20,1,18,0.2)]",
+                        keycapClass
                       )}
                     >
                       {skill}
@@ -155,17 +160,9 @@ export const Card = ({
             </div>
           </div>
 
-          {/* Right Column: Interactive Scaled Preview */}
-          <div className="lg:col-span-7 relative h-[240px] sm:h-[300px] md:h-[340px] rounded-2xl overflow-hidden border border-black/10 shadow-inner">
-            <motion.div className="w-full h-full" style={{ scale: imageScale }}>
-              <img
-                src={url}
-                alt={title}
-                className="absolute inset-0 w-full h-full object-cover"
-                loading="lazy"
-              />
-            </motion.div>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+          {/* Right Column: coded scene; the character steps in as this card arrives */}
+          <div className="lg:col-span-7">
+            <CardVisual kind={visual} note={note} progress={scrollYProgress} />
           </div>
         </div>
       </motion.div>
@@ -187,7 +184,8 @@ export const SKILL_CARDS_DATA: ProjectData[] = [
     description:
       "A deep dive into your product vision. High-performance interfaces, fluid motion systems, Next.js 16, TypeScript, and accessible responsive architecture.",
     skills: ["React 19", "Next.js", "TypeScript", "Tailwind v4", "Three.js"],
-    link: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200&auto=format&fit=crop",
+    visual: "frontend",
+    note: "ships pixel-perfect",
     color: "#FFD000", // Signature Electric Gold
     textColor: "#370232",
   },
@@ -198,7 +196,8 @@ export const SKILL_CARDS_DATA: ProjectData[] = [
     description:
       "Scalable RESTful & GraphQL microservices, async event loops, zero-copy serialization, and secure authentication flows.",
     skills: ["Node.js", "Express", "Python", "API Security", "GraphQL"],
-    link: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=1200&auto=format&fit=crop",
+    visual: "backend",
+    note: "heavy-traffic ready",
     color: "#370232", // Signature Deep Plum Base
     textColor: "#F2EEE5",
   },
@@ -209,7 +208,8 @@ export const SKILL_CARDS_DATA: ProjectData[] = [
     description:
       "Relational schema design, caching topologies, analytical columnar storage, and query optimization for high-concurrency throughput.",
     skills: ["PostgreSQL", "MongoDB", "Redis", "Prisma ORM", "BigQuery"],
-    link: "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?q=80&w=1200&auto=format&fit=crop",
+    visual: "data",
+    note: "queries in ms",
     color: "#744470", // Signature Amethyst Elevated Plum
     textColor: "#F2EEE5",
   },
@@ -221,7 +221,8 @@ export const SKILL_CARDS_DATA: ProjectData[] = [
     description:
       "Automated zero-downtime CI/CD pipelines, Docker containerization, AWS & Vercel edge deployment, and ongoing observability after shipping.",
     skills: ["Docker", "GitHub Actions", "AWS / Vercel", "Linux", "Kubernetes"],
-    link: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1200&auto=format&fit=crop",
+    visual: "devops",
+    note: "zero-downtime",
     color: "#F2EEE5", // Signature Warm Archival Cream (comes at last)
     textColor: "#370232",
   },
@@ -268,7 +269,8 @@ const Component = forwardRef<HTMLElement, StackingCardsProps>(
               <Card
                 key={`skill_card_${i}`}
                 i={i}
-                url={project.link}
+                visual={project.visual}
+                note={project.note}
                 title={project.title}
                 color={project.color}
                 description={project.description}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useMemo, useEffect } from "react";
-import { motion, useScroll, useTransform, useSpring, MotionValue } from "motion/react";
+import { motion, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent, useReducedMotion, MotionValue } from "motion/react";
 import { StackingCards } from "@/components/ui/stacking-card";
 import CharacterCanvas from "@/components/canvas/CharacterCanvas";
+import { HANDOFF_KEYS, KEYCAP_PALETTE, detachedCaps } from "@/lib/keycap-handoff";
 
 export function PhilosophySection() {
   const containerRef = useRef<HTMLElement>(null);
@@ -30,26 +31,16 @@ export function PhilosophySection() {
   const manifesto =
     "I engineer robust backend architectures and pair them with meticulous, responsive interfaces. Clean code, type safety, and real-world performance engineered with uncompromising craft.";
 
-  // Pre-calculate word and character ranges once for zero render churn
-  const { wordsData } = useMemo(() => {
-    const rawWords = manifesto.split(" ");
-    let charCounter = 0;
-    const total = manifesto.length;
-
-    const wordsData = rawWords.map((word) => {
-      const chars = word.split("").map((char) => {
-        const start = charCounter / total;
-        // Soft overlapping transition ramp across 4.5% scroll span
-        const end = Math.min(start + 0.045, 1);
-        charCounter++;
-        return { char, start, end };
-      });
-      // Count whitespace after word
-      charCounter++;
-      return { word, chars };
-    });
-
-    return { wordsData };
+  // One colour ramp per word, overlapping its neighbours so the sweep stays continuous.
+  const wordsData = useMemo(() => {
+    const out: { word: string; start: number; end: number }[] = [];
+    let chars = 0;
+    for (const word of manifesto.split(" ")) {
+      const start = chars / manifesto.length;
+      chars += word.length + 1;
+      out.push({ word, start, end: Math.min(chars / manifesto.length + 0.03, 1) });
+    }
+    return out;
   }, [manifesto]);
 
   // RequestAnimationFrame throttled mouse position tracking for dot-grid spotlight
@@ -136,6 +127,9 @@ export function PhilosophySection() {
           </h2>
         </motion.div>
 
+        {/* Keycaps that peel off the hero orb and land here as the skill row */}
+        <FlyingCaps />
+
         {/* Full-Width Manifesto Details Text + Centered Reclining Character */}
         <div
           ref={heroBlockRef}
@@ -147,18 +141,14 @@ export function PhilosophySection() {
               ref={textRef}
               className="flex flex-wrap font-['Hobeaux',cursive,sans-serif] text-2xl sm:text-3xl md:text-4xl lg:text-[2.7vw] font-bold tracking-wide leading-[1.16]"
             >
-              {wordsData.map(({ chars }, wordIdx) => (
-                <span key={wordIdx} className="mr-[0.28em] my-1 inline-flex">
-                  {chars.map(({ char, start, end }, charIdx) => (
-                    <CharScrub
-                      key={charIdx}
-                      char={char}
-                      progress={smoothProgress}
-                      start={start}
-                      end={end}
-                    />
-                  ))}
-                </span>
+              {wordsData.map(({ word, start, end }, wordIdx) => (
+                <WordScrub
+                  key={wordIdx}
+                  word={word}
+                  progress={smoothProgress}
+                  start={start}
+                  end={end}
+                />
               ))}
             </p>
           </div>
@@ -188,24 +178,120 @@ export function PhilosophySection() {
 }
 
 /**
- * Pure Motion-driven character color scrubber without conflicting CSS transitions.
- * Glides smoothly through hexadecimal channels at 60/120fps.
+ * Scroll-driven colour for one word of the manifesto.
  */
-function CharScrub({
-  char,
+function WordScrub({
+  word,
   progress,
   start,
   end,
 }: {
-  char: string;
+  word: string;
   progress: MotionValue<number>;
   start: number;
   end: number;
 }) {
   const color = useTransform(progress, [start, end], ["#A68A9E", "#370232"]);
   return (
-    <motion.span style={{ color }} className="inline-block">
-      {char}
+    <motion.span style={{ color }} className="inline-block mr-[0.28em] my-1">
+      {word}
     </motion.span>
+  );
+}
+
+// The very caps the hero orb lends out, in its colours.
+const CAPS = HANDOFF_KEYS.map((k) => ({
+  label: k.label ?? "",
+  cap: KEYCAP_PALETTE[k.finish ?? "ink"].cap,
+  legend: KEYCAP_PALETTE[k.finish ?? "ink"].legend,
+}));
+
+function FlyingCaps() {
+  const { scrollY } = useScroll();
+  const reduceMotion = useReducedMotion();
+  return (
+    <div className="flex flex-wrap gap-2.5 sm:gap-3">
+      {CAPS.map((c, i) => (
+        <FlyingCap key={c.label} {...c} index={i} scrollY={scrollY} still={!!reduceMotion} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Starts at the hero orb's centre (the hero is sticky, so that point is fixed in the
+ * viewport) and eases to its resting slot as the page scrolls to `landAt`.
+ */
+function FlyingCap({
+  label,
+  cap,
+  legend,
+  index,
+  scrollY,
+  still,
+}: {
+  label: string;
+  cap: string;
+  legend: string;
+  index: number;
+  scrollY: MotionValue<number>;
+  still: boolean;
+}) {
+  const slotRef = useRef<HTMLSpanElement>(null);
+  const geo = useRef({ dx: 0, startY: 0, restDocY: 0, landAt: 1 });
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotate = useMotionValue(0);
+  const opacity = useMotionValue(still ? 1 : 0);
+  const spin = (index % 2 ? 1 : -1) * (35 + index * 9);
+  const delay = index * 0.045;
+
+  const update = (sy: number) => {
+    if (still) return;
+    const g = geo.current;
+    const p = Math.min(Math.max((sy / g.landAt - delay) / (1 - delay), 0), 1);
+    const k = (1 - p) ** 3; // ease-out: fast launch, soft landing
+    x.set(k * g.dx);
+    y.set(k * (g.startY - (g.restDocY - sy)));
+    rotate.set(k * spin);
+    opacity.set(Math.min(p * 6, 1));
+    detachedCaps[index] = p > 0.01 ? 1 : 0;
+  };
+
+  useMotionValueEvent(scrollY, "change", update);
+
+  useEffect(() => {
+    const measure = () => {
+      const slot = slotRef.current;
+      const orb = document.getElementById("hero-orb");
+      if (!slot || !orb) return;
+      const r = slot.getBoundingClientRect();
+      const o = orb.getBoundingClientRect();
+      const sy = window.scrollY;
+      const scatter = ((index * 53) % 80) - 40;
+      const restDocY = r.top + r.height / 2 + sy;
+      geo.current = {
+        dx: o.left + o.width / 2 + scatter - (r.left + r.width / 2),
+        startY: o.top + o.height / 2 + scatter * 0.6,
+        restDocY,
+        landAt: Math.max(restDocY - window.innerHeight * 0.55, 1),
+      };
+      update(sy);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <span ref={slotRef} className="inline-block">
+      <motion.span
+        style={{ x, y, rotate, opacity, backgroundColor: cap, color: legend }}
+        className="inline-block rounded-[10px] border-b-[5px] border-black/35 px-3.5 py-2 font-mono text-xs sm:text-sm font-bold tracking-wider shadow-[0_10px_20px_rgba(55,2,50,0.25)] will-change-transform"
+      >
+        {label}
+      </motion.span>
+    </span>
   );
 }
