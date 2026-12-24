@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { SiExpress, SiInertia, SiLaravel, SiMongodb, SiNextdotjs, SiPostgresql, SiReact, SiRedis, SiSupabase, SiTailwindcss, SiTypescript } from "react-icons/si";
+import { LiquidMercuryCanvas } from "@/components/ui/liquid-mercury-canvas";
 import { BuildScenes } from "./BuildScenes";
 import { Foot, Ribbon, Untangle, Write } from "./MoreSections";
 import { Phone } from "./Screens";
@@ -102,19 +103,16 @@ export function BracesStory() {
       const all = (s: string, from: Element = el) => gsap.utils.toArray<HTMLElement>(s, from);
       const one = (s: string, from: Element = el) => from.querySelector<HTMLElement>(s)!;
 
-      // The shared navbar is cream on dark, so tell it when a light section is under it.
-      let statement = false;
-      const lights = all("[data-light]");
-      const why = one(".bp-why");
-      const tone = () => {
-        const under = (n: Element) => { const b = n.getBoundingClientRect(); return b.top <= 40 && b.bottom > 40; };
-        let light = under(why) && statement;
-        all("[data-light], [data-dark]").forEach((n) => { if (under(n)) light = lights.includes(n); });
-        el.dataset.tone = light ? "light" : "dark";
+      // The logo steps aside while you read down, and comes back on its own plate when you scroll up.
+      let last = scrollY;
+      const nav = () => {
+        el.dataset.nav = scrollY < innerHeight * 0.3 ? "top" : scrollY > last ? "down" : scrollY < last ? "up" : el.dataset.nav ?? "down";
+        last = scrollY;
       };
-      window.addEventListener("scroll", tone, { passive: true });
+      nav();
+      window.addEventListener("scroll", nav, { passive: true });
       const live = all("[data-live]").map((n) => ScrollTrigger.create({ trigger: n, start: "top bottom", end: "bottom top", toggleClass: "is-live" }));
-      const stop = () => { window.removeEventListener("scroll", tone); live.forEach((s) => s.kill()); };
+      const stop = () => { window.removeEventListener("scroll", nav); live.forEach((s) => s.kill()); };
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         all(".bp-date").forEach((d) => d.style.setProperty("--fill", "104%"));
@@ -158,7 +156,8 @@ export function BracesStory() {
       window.addEventListener("pointermove", lean, { passive: true });
 
       /* The statement: each phrase arrives big, then drops into its place in the sentence. Shapes flood the colour, objects change with the words. */
-      const line = one(".bp-why h2");
+      const why = one(".bp-why");
+      const line = one("h2", why);
       const phrases = all("[data-phrase]", line).map((p) => all("[data-w]", p));
       const pose = new Map<Element, { x: number; y: number; scale: number }>();
       const middle = (n: HTMLElement) => ({ x: n.offsetLeft + n.offsetWidth / 2 - line.offsetWidth / 2, y: n.offsetTop + n.offsetHeight / 2 - line.offsetHeight / 2 });
@@ -194,7 +193,6 @@ export function BracesStory() {
       const cover = () => (Math.hypot(innerWidth, innerHeight) / (Math.max(innerWidth, innerHeight) * 0.076)) * 1.06;
       const t = gsap.timeline({
         scrollTrigger: { trigger: why, start: "top top", end: "+=430%", pin: true, refreshPriority: 1, scrub: 0.6, invalidateOnRefresh: true },
-        onUpdate: () => { statement = t.time() > STEP - 0.05; tone(); },
       });
       // Its own colour, so rewinding does not pick up the plum the sentence turns later.
       gsap.set(phrases[0], { color: "#F2EEE5" });
@@ -251,6 +249,9 @@ export function BracesStory() {
       gsap.from(".bp-contact h2 [data-piece]", { yPercent: 120, rotation: -9, opacity: 0, stagger: 0.06, duration: 0.8, ease: "back.out(1.6)", scrollTrigger: { trigger: ".bp-contact", start: "top 45%" } });
       gsap.from(".bp-stand", { yPercent: 70, ease: "power2.out", scrollTrigger: { trigger: ".bp-contact", start: "top 70%", end: "top top", scrub: 0.5 } });
 
+      // The page can't scroll past the ending, so play this once it is in view instead of tying it to the scroll.
+      gsap.from(".bp-mail [data-c]", { yPercent: 60, rotation: 10, opacity: 0, stagger: 0.025, duration: 0.7, ease: "back.out(1.8)", scrollTrigger: { trigger: ".bp-mail", start: "top 92%" } });
+
       // BuildScenes pins first (child effects run first) but sits lower, so measure the statement before it.
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
@@ -261,7 +262,7 @@ export function BracesStory() {
   );
 
   return (
-    <div ref={root} className="bp" data-tone="dark">
+    <div ref={root} className="bp">
       <section className="bp-top" data-live>
         <Loose drift={-0.35} className="is-hero-1" name="code" />
         <Loose drift={-0.6} className="is-hero-2" name="bolt" />
@@ -302,7 +303,7 @@ export function BracesStory() {
         </h2>
       </section>
 
-      <section className="bp-about" id="about" data-light>
+      <section className="bp-about" id="about">
         <h2><Split text="I do the front, the back and everything between." by="word" /></h2>
         <div className="bp-text">
           <p>Full stack means one person can take your problem all the way: the screens people touch, the server behind them, and the data underneath.</p>
@@ -313,7 +314,7 @@ export function BracesStory() {
         </div>
       </section>
 
-      <section className="bp-path" id="path" data-dark>
+      <section className="bp-path" id="path">
         <h2>How I got here</h2>
         <ol>
           {PATH.map(([when, what]) => (
@@ -327,7 +328,7 @@ export function BracesStory() {
 
       <BuildScenes />
 
-      <section className="bp-tools" data-light aria-label="Tools I use">
+      <section className="bp-tools" aria-label="Tools I use">
         <ul>
           {[0, 1].flatMap((copy) => TOOLS.map(([name, Icon]) => (
             <li key={`${copy}${name}`} aria-hidden={copy ? true : undefined}><Icon aria-hidden="true" />{name}</li>
@@ -335,11 +336,11 @@ export function BracesStory() {
         </ul>
       </section>
 
-      <section className="bp-work" id="work" data-dark>
+      <section className="bp-work" id="work">
         <h2>Selected work</h2>
         <p className="bp-picks">These are four picks, not the full list. The next problem doesn&apos;t have to look like any of them.</p>
         {WORK.map((w) => (
-          <article key={w.name} className="bp-card" data-light={w.light ? "" : undefined} data-dark={w.light ? undefined : ""} style={{ background: w.bg }}>
+          <article key={w.name} className="bp-card" data-light={w.light ? "" : undefined} style={{ background: w.bg }}>
             <div>
               <h3>{w.name}</h3>
               {w.was && <p className="bp-was">{w.was}</p>}
@@ -360,7 +361,8 @@ export function BracesStory() {
         ))}
       </section>
 
-      <section className="bp-contact" id="contact" data-dark data-live>
+      <section className="bp-contact" id="contact" data-live>
+        <LiquidMercuryCanvas />
         <div>
           <h2><Split text="So, what's slowing you down?" by="word" /></h2>
           <Write />

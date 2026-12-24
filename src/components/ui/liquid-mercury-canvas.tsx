@@ -84,25 +84,24 @@ export function LiquidMercuryCanvas({ className = "" }: { className?: string }) 
         float spec2 = pow(max(dot(ref2, view), 0.0), 14.0);
         float fresnel = pow(1.0 - max(dot(normal, view), 0.0), 3.2);
         
-        // Deep liquid obsidian plum base (#1a0118 to #32022d)
+        // Brand plums, #2b0427 to #5a1653
         vec3 baseColor = mix(
-          vec3(0.09, 0.008, 0.08),
-          vec3(0.18, 0.015, 0.16),
+          vec3(0.17, 0.016, 0.153),
+          vec3(0.353, 0.086, 0.325),
           h * 0.5 + 0.5
         );
         
         // Liquid chrome / mercury highlight tones
-        vec3 mercuryChrome = vec3(0.88, 0.90, 0.95);
-        vec3 goldAccent = vec3(1.0, 0.82, 0.25);
+        vec3 mercuryChrome = vec3(0.95, 0.86, 0.95);
         
         vec3 color = baseColor;
-        color += spec1 * mercuryChrome * 0.82;
-        color += spec2 * vec3(0.45, 0.48, 0.55) * 0.38;
-        color += fresnel * mix(mercuryChrome, goldAccent, 0.2) * 0.55;
+        color += spec1 * mercuryChrome * 0.6;
+        color += spec2 * vec3(0.52, 0.4, 0.55) * 0.34;
+        color += fresnel * mercuryChrome * 0.3;
         
-        // Edge vignette
-        float d = length(p);
-        float vignette = 1.0 - smoothstep(0.5, 1.6, d);
+        // Edge vignette, measured on the section's own shape so tall phone layouts don't go black
+        float d = length(gl_FragCoord.xy / u_resolution.xy - 0.5);
+        float vignette = 1.0 - 0.4 * smoothstep(0.3, 0.72, d);
         color *= vignette;
         
         gl_FragColor = vec4(color, 1.0);
@@ -154,14 +153,15 @@ export function LiquidMercuryCanvas({ className = "" }: { className?: string }) 
     const uTime = gl.getUniformLocation(program, "u_time");
 
     let animId: number = 0;
-    let startTime = performance.now();
+    const startTime = performance.now();
     let isVisible = false;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function resize() {
       if (!canvas) return;
       const width = canvas.parentElement?.clientWidth || window.innerWidth;
       const height = canvas.parentElement?.clientHeight || window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = 0.5; // the shapes are soft, so half size looks the same and is four times lighter;
 
       if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
         canvas.width = Math.round(width * dpr);
@@ -184,7 +184,7 @@ export function LiquidMercuryCanvas({ className = "" }: { className?: string }) 
       gl.uniform1f(uTime, elapsed);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      animId = requestAnimationFrame(render);
+      animId = still ? 0 : requestAnimationFrame(render);
     }
 
     const observer = new IntersectionObserver(

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 import Image from "next/image";
 import { sendMessage } from "@/app/send-message";
 
@@ -17,7 +18,7 @@ const Words = ({ text }: { text: string }) => text.split(" ").map((word, i) => [
 
 export function Untangle() {
   return (
-    <section className="bp-knots" data-light>
+    <section className="bp-knots">
       <h2><Words text="I develop products worth untangling." /></h2>
       <p>
         {TANGLES.map(([text, src, w, h]) => [
@@ -101,14 +102,22 @@ export function Write() {
   );
 }
 
+/** The ending: my address as the headline, and a hand that points you back up. */
 export function Foot() {
+  const [copied, setCopied] = useState<"" | "Copied" | "Couldn't copy">("");
+  const copy = () => navigator.clipboard.writeText(EMAIL).then(() => setCopied("Copied"), () => setCopied("Couldn't copy"));
   return (
-    <footer className="bp-end" data-dark>
+    <footer className="bp-end">
+      <a className="bp-mail" href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`}>
+        {EMAIL.split(/(?<=@)/).map((part) => <span key={part} className="bp-w" aria-hidden="true">{[...part].map((c, i) => <span key={i} className="bp-piece" data-c>{c}</span>)}</span>)}
+      </a>
+      <div className="bp-links">
+        <button type="button" className="bp-btn" onClick={copy} onBlur={() => setCopied("")}><span role="status">{copied || "Copy email"}</span></button>
+        <a className="bp-round" href="https://github.com/RikazAmjad" target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub aria-hidden="true" /></a>
+        <a className="bp-round" href="https://www.linkedin.com/in/rikaz-amjad-3b2538266" target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedinIn aria-hidden="true" /></a>
+      </div>
       <p>Rikaz Amjad, full stack software engineer</p>
-      <a href="https://github.com/RikazAmjad" target="_blank" rel="noreferrer">GitHub</a>
-      <a href="https://www.linkedin.com/in/rikaz-amjad-3b2538266" target="_blank" rel="noreferrer">LinkedIn</a>
-      <a href={`mailto:${EMAIL}`}>Email</a>
-      <a href="#">Back to top</a>
+      <a className="bp-up" href="#"><Image src="/vox/hand.webp" alt="" width={600} height={600} unoptimized />Back to top</a>
     </footer>
   );
 }

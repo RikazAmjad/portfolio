@@ -95,7 +95,7 @@ export function BuildScenes() {
   };
 
   return (
-    <section ref={root} className="bp-build" id="build" data-light aria-labelledby="build-title">
+    <section ref={root} className="bp-build" id="build" aria-labelledby="build-title">
       <div className="bp-build-pin" data-pin>
         <div className="bp-list">
           <h2 id="build-title">What I can build for you</h2>
@@ -117,7 +117,7 @@ export function BuildScenes() {
             ))}
           </div>
         </div>
-        <div className="bp-panel" data-live>
+        <div className="bp-panel" data-live data-last={active === SCENES.length - 1 || undefined}>
           {SCENES.map(({ title, text, Art }, i) => (
             <div key={title} role="tabpanel" id={`build-panel-${i}`} aria-labelledby={`build-tab-${i}`} data-scene data-on={i === active || undefined} className="bp-scene" style={{ visibility: i ? "hidden" : undefined }}>
               <div className="bs-stage"><div className="bs-art"><Art /></div></div>
