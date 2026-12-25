@@ -2,13 +2,16 @@
 
 import { Fragment, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { SiExpress, SiInertia, SiLaravel, SiMongodb, SiNextdotjs, SiPostgresql, SiReact, SiRedis, SiSupabase, SiTailwindcss, SiTypescript } from "react-icons/si";
+import { SiDocker, SiExpress, SiGithubactions, SiGreensock, SiInertia, SiLaravel, SiMongodb, SiMui, SiNextdotjs, SiPostgresql, SiReact, SiRedis, SiRedux, SiSupabase, SiTailwindcss, SiThreedotjs, SiTypescript } from "react-icons/si";
 import { LiquidMercuryCanvas } from "@/components/ui/liquid-mercury-canvas";
+import { PROJECTS } from "@/lib/projects";
 import { BuildScenes } from "./BuildScenes";
 import { Foot, Ribbon, Untangle, Write } from "./MoreSections";
+import { liven } from "./liven";
 import { Phone } from "./Screens";
 import "./braces.css";
 
@@ -33,34 +36,11 @@ const PATH = [
 const TOOLS = [
   ["Next.js", SiNextdotjs], ["React", SiReact], ["Express", SiExpress], ["MongoDB", SiMongodb], ["Redis", SiRedis], ["Laravel", SiLaravel],
   ["Inertia", SiInertia], ["Supabase", SiSupabase], ["Tailwind", SiTailwindcss], ["TypeScript", SiTypescript], ["PostgreSQL", SiPostgresql],
+  ["Three.js", SiThreedotjs], ["GSAP", SiGreensock], ["Redux", SiRedux], ["Material UI", SiMui], ["Docker", SiDocker], ["GitHub Actions", SiGithubactions],
 ] as const;
 
-type Work = { name: string; was?: string; now: string; url?: string; site: string; shot: string; size: [number, number]; alt: string; phones?: [string, string][]; details?: [src: string, w: number, h: number, share: number][]; bg: string; light?: boolean };
-const WORK: Work[] = [
-  {
-    name: "InMind", was: "Orders lived on paper and in Excel, the team ran on WhatsApp, and couriers meant jumping between tabs.",
-    now: "Now orders, team and couriers are handled on one screen. I work on it at my job.",
-    site: "InMind orders", shot: "/projects/oms.jpg", size: [1024, 571], alt: "InMind order management dashboard", bg: "#5A1653",
-    details: [["inmind-orders", 620, 282, 50], ["inmind-counts", 704, 216, 44]],
-  },
-  {
-    name: "WashWell", was: "Busy people in the UAE needed someone to collect, dry clean and return their clothes.",
-    now: "Now they fill in the details, set a pickup spot, and a rider brings everything back clean.", url: "https://washwell.ae/",
-    site: "washwell.ae", shot: "/work/washwell.webp", size: [1440, 900], alt: "WashWell website home page", bg: "#FFD000", light: true,
-    phones: [["washwell-home", "WashWell home page on a phone"], ["washwell-book", "WashWell pickup booking form on a phone"]],
-  },
-  {
-    name: "Madina Bites", was: "Everyone had to come to the restaurant just to see the menu and order.",
-    now: "Now they order from home or the office, pay online if they like, and a rider brings it.", url: "https://madinabites.com/",
-    site: "madinabites.com", shot: "/work/madinabites.webp", size: [1440, 900], alt: "Madina Bites online menu", bg: "#F2EEE5", light: true,
-    phones: [["madinabites-menu", "Madina Bites menu on a phone"], ["madinabites-dish", "Madina Bites dish page on a phone"]],
-  },
-  {
-    name: "CoAdvert", now: "A Swedish family business making bags, caps and textiles. Buyers browse the catalogue and ask for a quote online.", url: "https://www.coadvert.com/",
-    site: "coadvert.com", shot: "/work/coadvert.webp", size: [1440, 900], alt: "CoAdvert website home page", bg: "#744470",
-    phones: [["coadvert-home", "CoAdvert home page on a phone"], ["coadvert-catalogue", "CoAdvert product catalogue on a phone"]],
-  },
-];
+/** The edge where the last project card runs down into the contact section. */
+const POUR = "M0 -40V64C80 98 170 104 270 78S430 26 540 46 690 118 780 148 900 188 970 158 1060 72 1150 62 1330 112 1440 78V-40Z";
 
 /** Text split for animation, still read as one sentence. */
 function Split({ text, by }: { text: string; by: "word" | "letter" }) {
@@ -103,38 +83,25 @@ export function BracesStory() {
       const all = (s: string, from: Element = el) => gsap.utils.toArray<HTMLElement>(s, from);
       const one = (s: string, from: Element = el) => from.querySelector<HTMLElement>(s)!;
 
-      // The logo steps aside while you read down, and comes back on its own plate when you scroll up.
-      let last = scrollY;
-      const nav = () => {
-        el.dataset.nav = scrollY < innerHeight * 0.3 ? "top" : scrollY > last ? "down" : scrollY < last ? "up" : el.dataset.nav ?? "down";
-        last = scrollY;
-      };
-      nav();
-      window.addEventListener("scroll", nav, { passive: true });
-      const live = all("[data-live]").map((n) => ScrollTrigger.create({ trigger: n, start: "top bottom", end: "bottom top", toggleClass: "is-live" }));
-      const stop = () => { window.removeEventListener("scroll", nav); live.forEach((s) => s.kill()); };
+      const stop = liven(el);
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         all(".bp-date").forEach((d) => d.style.setProperty("--fill", "104%"));
         return stop;
       }
 
-      /* Hero: the letters stand up, I drop onto them, they feel it. */
+      /* Hero: the letters stand up, I tumble in beside them and settle, floating. */
       const letters = all("h1 [data-piece]");
       const mid = (letters.length - 1) / 2;
       gsap.set(letters, { transformOrigin: "50% 100%" });
       const intro = gsap.timeline({ paused: true })
         .from(letters, { yPercent: 130, rotation: (i) => (i - mid) * 3, opacity: 0, stagger: 0.028, duration: 0.7, ease: "back.out(1.7)" })
-        .from(".bp-me", { y: () => -innerHeight * 1.1, rotation: -14, duration: 0.75, ease: "power3.in" }, 0.45)
-        .to(letters, { scaleY: (i) => 0.62 + Math.min(0.3, Math.abs(i - mid) * 0.035), duration: 0.1, ease: "power1.out" }, 1.18)
-        .to(letters, { scaleY: 1, duration: 0.9, ease: "elastic.out(1.1,.35)", stagger: { each: 0.018, from: "center" } }, 1.28)
-        .to(".bp-me", { scaleY: 0.955, transformOrigin: "50% 100%", duration: 0.1 }, 1.18)
-        .to(".bp-me", { scaleY: 1, duration: 0.7, ease: "elastic.out(1,.4)" }, 1.28)
-        .from(".bp-top [data-lean]", { scale: 0, rotation: -18, stagger: 0.14, duration: 0.7, ease: "back.out(1.8)" }, 1.2)
-        .from(".bp-foot > *", { opacity: 0, duration: 0.5 }, 1.45);
+        .from(".bp-fall", { x: () => innerWidth * 0.25, y: () => -innerHeight * 1.1, duration: 1.1, ease: "back.out(1.15)" }, 0.4)
+        .from(".bp-fall", { rotation: 75, duration: 1.7, ease: "elastic.out(1,.55)" }, 0.4)
+        .from(".bp-top [data-lean]", { scale: 0, rotation: -18, stagger: 0.14, duration: 0.7, ease: "back.out(1.8)" }, 1.1)
+        .from(".bp-foot > *", { opacity: 0, duration: 0.5 }, 1.1);
       // Hold it until both halves of me have decoded, so the hand never arrives without the body.
       Promise.allSettled(gsap.utils.toArray<HTMLImageElement>(".bp-me img", el).map((i) => i.decode())).then(() => intro.play());
-      gsap.to(".bp-line", { yPercent: -24, ease: "none", scrollTrigger: { trigger: ".bp-top", start: "top top", end: "bottom top", scrub: true } });
 
       /* Depth: loose objects drift at their own speed and lean toward the cursor. */
       all("[data-drift]").forEach((n) => {
@@ -240,21 +207,27 @@ export function BracesStory() {
       /* Work: each card slides over the last */
       gsap.from(".bp-work > h2", { xPercent: -35, ease: "none", scrollTrigger: { trigger: ".bp-work", start: "top bottom", end: "top 10%", scrub: 0.4 } });
       all(".bp-card").forEach((c, i, cards) => {
-        all(".bp-phone", c).forEach((n, k) => gsap.from(n, { yPercent: 70 + k * 45, rotation: k ? 16 : -16, ease: "none", scrollTrigger: { trigger: c, start: "top 70%", end: "top top", scrub: 0.4 } }));
+        all(".bp-phone", c).forEach((n, k) => gsap.from(n, { yPercent: 70 + k * 45, rotation: n.dataset.phone === "0" ? -16 : 16, ease: "none", scrollTrigger: { trigger: c, start: "top 70%", end: "top top", scrub: 0.4 } }));
         gsap.from(one("figure", c), { rotation: i % 2 ? -9 : 9, yPercent: 34, scale: 0.86, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "top top", scrub: 0.4 } });
         if (cards[i + 1]) gsap.to(c, { scale: 0.9, ease: "none", scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top top", scrub: true } });
       });
 
       /* Contact */
       gsap.from(".bp-contact h2 [data-piece]", { yPercent: 120, rotation: -9, opacity: 0, stagger: 0.06, duration: 0.8, ease: "back.out(1.6)", scrollTrigger: { trigger: ".bp-contact", start: "top 45%" } });
-      gsap.from(".bp-stand", { yPercent: 70, ease: "power2.out", scrollTrigger: { trigger: ".bp-contact", start: "top 70%", end: "top top", scrub: 0.5 } });
+      gsap.fromTo(".bp-pour", { xPercent: -15 }, { xPercent: 0, ease: "none", scrollTrigger: { trigger: ".bp-contact", start: "top bottom", end: "top top", scrub: 0.6 } });
 
       // The page can't scroll past the ending, so play this once it is in view instead of tying it to the scroll.
-      gsap.from(".bp-mail [data-c]", { yPercent: 60, rotation: 10, opacity: 0, stagger: 0.025, duration: 0.7, ease: "back.out(1.8)", scrollTrigger: { trigger: ".bp-mail", start: "top 92%" } });
+      gsap.from(".bp-mail [data-c]", { yPercent: 60, rotation: 10, opacity: 0, stagger: 0.025, duration: 0.7, ease: "back.out(1.8)", clearProps: "all" /* leftover inline styles would block the hover */, scrollTrigger: { trigger: ".bp-mail", start: "top 92%" } });
 
       // BuildScenes pins first (child effects run first) but sits lower, so measure the statement before it.
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
+      // A link like /#work from another page jumps before the pins add their height, so it lands short by exactly that much.
+      const target = location.hash.length > 1 && el.querySelector(location.hash);
+      if (target) {
+        const added = all(".pin-spacer").filter((s) => s.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING).reduce((sum, s) => sum + parseFloat(getComputedStyle(s).paddingBottom), 0);
+        if (Math.abs(target.getBoundingClientRect().top - added) < 5) target.scrollIntoView({ behavior: "instant" });
+      }
       document.fonts.ready.then(() => ScrollTrigger.refresh());
       return () => { stop(); window.removeEventListener("pointermove", lean); ScrollTrigger.removeEventListener("refreshInit", compose); };
     },
@@ -267,14 +240,18 @@ export function BracesStory() {
         <Loose drift={-0.35} className="is-hero-1" name="code" />
         <Loose drift={-0.6} className="is-hero-2" name="bolt" />
         <Loose drift={-0.2} className="is-hero-3" name="computer" />
-        <div className="bp-line">
-          <div className="bp-me">
-            <Image src="/character/lie-hand.webp" alt="" width={1500} height={852} unoptimized preload className="bp-layer bp-hand" />
-            <Image src="/character/lie-body.webp" alt="Rikaz lying back with a coffee, waving" width={1500} height={852} unoptimized preload className="bp-layer" />
+        <h1 data-drift={-0.25}>
+          <span><Split text="Relax," by="letter" /></span> <span><Split text="I'll build it" by="letter" /></span> <span><Split text="for ya." by="letter" /></span>
+        </h1>
+        <div className="bp-me" data-drift={-0.55}>
+          <div className="bp-fall">
+            <div className="bp-float">
+              <Image src="/character/lie-hand.webp" alt="" width={1500} height={852} unoptimized preload className="bp-layer bp-hand" />
+              <Image src="/character/lie-body.webp" alt="Rikaz lying back with a coffee, waving" width={1500} height={852} unoptimized preload className="bp-layer" />
+            </div>
           </div>
-          <h1><span><Split text="Relax." by="letter" /></span> <span><Split text="I'll build it." by="letter" /></span></h1>
         </div>
-        <div className="bp-foot">
+        <div className="bp-foot" data-drift={-0.25}>
           <p>I&apos;m Rikaz, a full stack software engineer. Bring me the problem and I&apos;ll bring you the software that solves it.</p>
           <a className="bp-btn" href="#contact">Tell me the problem</a>
         </div>
@@ -339,22 +316,23 @@ export function BracesStory() {
       <section className="bp-work" id="work">
         <h2>Selected work</h2>
         <p className="bp-picks">These are four picks, not the full list. The next problem doesn&apos;t have to look like any of them.</p>
-        {WORK.map((w) => (
+        {PROJECTS.map((w) => (
           <article key={w.name} className="bp-card" data-light={w.light ? "" : undefined} style={{ background: w.bg }}>
             <div>
               <h3>{w.name}</h3>
               {w.was && <p className="bp-was">{w.was}</p>}
               <p>{w.now}</p>
+              {w.story && <Link className="bp-btn" href={`/work/${w.slug}`} prefetch>See how {w.name} works</Link>}
               {w.url && <a className="bp-btn" href={w.url} target="_blank" rel="noreferrer">Visit {w.name}</a>}
             </div>
-            <div className="bp-shot">
+            <div className="bp-shot" data-one={!!w.phone || undefined}>
               <figure className="bs-win">
                 <div className="bs-bar"><i /><i /><i /><span>{w.site}</span></div>
                 <Image src={w.shot} alt={w.alt} width={w.size[0]} height={w.size[1]} sizes="(max-width: 820px) 100vw, 60vw" />
               </figure>
-              {w.phones?.map(([src, alt], i) => <div key={src} className="bp-phone" data-phone={i}><Phone src={src} alt={alt} /></div>)}
-              {w.details?.map(([src, dw, dh, share], i) => (
-                <div key={src} className="bp-phone bp-detail" data-phone={i} style={{ width: `${share}%` }}><Image src={`/work/${src}.webp`} alt="" width={dw} height={dh} unoptimized /></div>
+              {w.phone && <div className="bp-phone" data-phone={1}><Phone src={w.phone[0]} alt={w.phone[1]} /></div>}
+              {w.details?.map(([src, alt, dw, dh], i) => (
+                <div key={src} className="bp-phone bp-detail" data-phone={i}><Image src={`/work/${src}.webp`} alt={alt} width={dw} height={dh} unoptimized /></div>
               ))}
             </div>
           </article>
@@ -363,13 +341,13 @@ export function BracesStory() {
 
       <section className="bp-contact" id="contact" data-live>
         <LiquidMercuryCanvas />
+        <svg className="bp-pour" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#5A1653" transform="translate(-60 26) scale(1.08 1)" d={POUR} />
+          <path fill={PROJECTS.at(-1)!.bg} d={POUR} />
+        </svg>
         <div>
           <h2><Split text="So, what's slowing you down?" by="word" /></h2>
           <Write />
-        </div>
-        <div className="bp-stand">
-          <Image src="/character/rikaz-body.webp" alt="Rikaz waving" width={592} height={1404} unoptimized className="bp-layer" />
-          <Image src="/character/rikaz-arm.webp" alt="" width={592} height={1404} unoptimized className="bp-layer bp-arm" />
         </div>
       </section>
       <Foot />

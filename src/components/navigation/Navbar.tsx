@@ -128,7 +128,7 @@ export function Navbar() {
         <nav className="mx-auto flex w-full max-w-[94rem] items-center justify-between px-6 py-6 md:px-12 pointer-events-auto">
           {/* Monogram Brandmark with Microscope Loupe */}
           <a
-            href="#"
+            href="/#"
             aria-label="Rikaz Amjad Home"
             className="group flex items-center gap-3 transition-opacity hover:opacity-90"
           >

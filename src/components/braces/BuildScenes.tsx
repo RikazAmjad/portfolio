@@ -4,16 +4,18 @@ import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { Booking, Connections, Dashboards, Ordering, Payments, Servers } from "./Screens";
+import { Assistants, Booking, Connections, Dashboards, Payments, Servers, Sites, Store } from "./Screens";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const SCENES = [
-  { title: "Dashboards", text: "Orders, team and couriers on one screen instead of ten tabs.", Art: Dashboards },
-  { title: "Booking systems", text: "Customers fill in the details, set a pickup point, and they're done.", Art: Booking },
-  { title: "Online ordering", text: "A menu, a cart and a checkout, so nobody has to come in just to order.", Art: Ordering },
+  { title: "Dashboards", text: "What sold, who's busy and what needs you, on one screen.", Art: Dashboards },
+  { title: "Booking systems", text: "Clinics, courts, salons, rooms: people pick a time and it's theirs.", Art: Booking },
+  { title: "Online stores", text: "Products, a cart and a checkout that stay open when you're closed.", Art: Store },
+  { title: "Websites", text: "Fast, animated pages with their own character, on any screen.", Art: Sites },
+  { title: "AI assistants", text: "Software that reads the paperwork and does the typing. You approve it.", Art: Assistants },
   { title: "Payments", text: "Card payments wired in, checked and matched to every order.", Art: Payments },
-  { title: "Connections", text: "Couriers, email and the other tools you use, talking to each other.", Art: Connections },
+  { title: "Connections", text: "The tools you already use, finally talking to each other.", Art: Connections },
   { title: "Servers and data", text: "The part nobody sees: your data kept safe, tidy and quick to reach.", Art: Servers },
 ];
 
@@ -29,7 +31,7 @@ export function BuildScenes() {
       step.current = ScrollTrigger.create({
         trigger: "[data-pin]",
         start: "top top",
-        end: "+=320%",
+        end: "+=420%",
         pin: true,
         onUpdate: (s) => setActive(Math.min(SCENES.length - 1, Math.floor(s.progress * SCENES.length))),
       });
@@ -116,8 +118,9 @@ export function BuildScenes() {
               </button>
             ))}
           </div>
+          <p className="bp-more">Something else that&apos;s slow, messy or done by hand? <a href="#contact">Bring it to me</a>.</p>
         </div>
-        <div className="bp-panel" data-live data-last={active === SCENES.length - 1 || undefined}>
+        <div className="bp-panel" data-live>
           {SCENES.map(({ title, text, Art }, i) => (
             <div key={title} role="tabpanel" id={`build-panel-${i}`} aria-labelledby={`build-tab-${i}`} data-scene data-on={i === active || undefined} className="bp-scene" style={{ visibility: i ? "hidden" : undefined }}>
               <div className="bs-stage"><div className="bs-art"><Art /></div></div>

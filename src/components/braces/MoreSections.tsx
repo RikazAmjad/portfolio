@@ -102,12 +102,16 @@ export function Write() {
   );
 }
 
-/** The ending: my address as the headline, and a hand that points you back up. */
+/** The ending: I sit on its edge, my address is the headline, and a hand points you back up. */
 export function Foot() {
   const [copied, setCopied] = useState<"" | "Copied" | "Couldn't copy">("");
   const copy = () => navigator.clipboard.writeText(EMAIL).then(() => setCopied("Copied"), () => setCopied("Couldn't copy"));
   return (
-    <footer className="bp-end">
+    <footer className="bp-end" data-live>
+      <div className="bp-sit">
+        <Image src="/character/rikaz-seated-flip.webp" alt="Rikaz sitting on the edge with a coffee, waving" width={707} height={1389} unoptimized loading="eager" fetchPriority="low" /* the arm is a CSS picture and never waits, so the body must not either */ />
+        <div className="bp-wave" aria-hidden="true" />
+      </div>
       <a className="bp-mail" href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`}>
         {EMAIL.split(/(?<=@)/).map((part) => <span key={part} className="bp-w" aria-hidden="true">{[...part].map((c, i) => <span key={i} className="bp-piece" data-c>{c}</span>)}</span>)}
       </a>
